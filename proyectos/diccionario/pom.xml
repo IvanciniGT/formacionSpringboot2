@@ -20,6 +20,9 @@
              Van emparejadas: springdoc 2.10.1 está construido sobre Spring Boot 3.5.16, así que se suben juntas. -->
         <spring-boot.version>3.5.16</spring-boot.version>
         <springdoc.version>2.10.1</springdoc.version>
+        <!-- Cucumber 7.23.0 está construido sobre JUnit 5.12.2 y Spring 6.2, los mismos que trae Spring Boot 3.5.16.
+             Las versiones posteriores ya piden JUnit 5.13 o JUnit 6: se sube cuando se suba Spring Boot. -->
+        <cucumber.version>7.23.0</cucumber.version>
     </properties>
 
     <!-- Un BOM (Bill of Materials) es una lista de librerías con las versiones que se sabe que
@@ -47,6 +50,14 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- Cucumber: pruebas escritas en Gherkin -->
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-bom</artifactId>
+                <version>${cucumber.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -55,6 +66,9 @@
     <modules>
         <module>diccionarios/api</module>
         <module>diccionarios/impl-ficheros</module>
+        <module>diccionarios/impl-bbdd</module>
+        <module>diccionarios/impl-rest</module>
+        <module>carga/ficheros-a-bbdd</module>
         <module>datos/espanol</module>
         <module>datos/ingles</module>
         <module>logica/api</module>
@@ -62,7 +76,12 @@
         <module>ui/api</module>
         <module>ui/impl-consola</module>
         <module>app/consola-ficheros</module>
+        <module>app/consola-rest</module>
         <module>rest/api</module>
+        <module>rest/impl</module>
+        <module>rest/pruebas-de-sistema</module>
+        <module>app/servidor-rest-ficheros</module>
+        <module>app/servidor-rest-bbdd</module>
     </modules>
 
     <build>
@@ -79,6 +98,16 @@
                     <configuration>
                         <skip>true</skip>
                         <mainClass>este.modulo.no.tiene.Main</mainClass>
+                    </configuration>
+                </plugin>
+                <!-- Lo mismo con el de Spring Boot: "spring-boot:run" también recorre todos los módulos.
+                     Solo la aplicación servidor lo activa. -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                    <configuration>
+                        <skip>true</skip>
                     </configuration>
                 </plugin>
             </plugins>

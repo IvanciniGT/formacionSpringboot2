@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.curso</groupId>
+        <artifactId>diccionarios</artifactId>
+        <version>1.0.0</version>
+        <!-- El padre está dos niveles arriba: la carpeta intermedia solo agrupa, no tiene pom -->
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>diccionarios-app-servidor-rest-ficheros</artifactId>
+    <version>1.0.0</version>
+    <name>diccionarios-app-servidor-rest-ficheros</name>
+    <description>APLICACIÓN (ensamblado): el servidor REST de diccionarios, con los diccionarios en ficheros</description>
+
+    <dependencies>
+        <!-- Las piezas propias. Este pom ES la decisión de qué forma la aplicación -->
+        <dependency>
+            <groupId>com.curso</groupId>
+            <artifactId>diccionarios-rest-api</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.curso</groupId>
+            <artifactId>diccionarios-rest-impl</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.curso</groupId>
+            <artifactId>diccionarios-api</artifactId>
+            <version>1.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.curso</groupId>
+            <artifactId>diccionarios-impl-ficheros</artifactId>
+            <version>1.1.0</version>
+        </dependency>
+        <!-- Los diccionarios: con estar en el classpath basta, se localizan solos -->
+        <dependency>
+            <groupId>com.curso</groupId>
+            <artifactId>diccionarios-datos-espanol</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.curso</groupId>
+            <artifactId>diccionarios-datos-ingles</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+
+        <!-- El servidor web (Tomcat, Spring MVC y JSON) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- Publica la documentación OpenAPI del contrato y la página de Swagger para probarlo desde el navegador -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+
+        <!-- Pruebas de sistema: Cucumber, para escribirlas en Gherkin, sobre la aplicación arrancada con Spring -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Los escenarios y sus pasos: los mismos para todos los servidores de diccionarios -->
+        <dependency>
+            <groupId>com.curso</groupId>
+            <artifactId>diccionarios-rest-pruebas-de-sistema</artifactId>
+            <version>1.0.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-spring</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-junit-platform-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Para que Maven lance Cucumber como una suite de JUnit -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-suite</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Empaqueta la aplicación en un único jar ejecutable con todas sus piezas dentro, y permite
+                 lanzarla con "spring-boot:run". Viene desactivado del padre; aquí se activa.
+                 Las piezas van dentro como jar separados, así que los registros de META-INF/services
+                 de los dos diccionarios no se pisan. -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <skip>false</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Mide qué parte del código ejecutan las pruebas y hace fallar la construcción
+                 si baja del 90 %, tanto en instrucciones como en ramas. Va en la fase "test"
+                 para que un simple "mvn package" ya lo exija. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.14</version>
+                <executions>
+                    <execution>
+                        <id>preparar-agente</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>informe-de-cobertura</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>exigir-cobertura</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>INSTRUCTION</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Lanza la aplicación ya empaquetada (mvn package): buscarPalabra melón ES
+exec java -jar "$(dirname "$0")/target/diccionarios-app-consola-rest-1.0.0.jar" "$@"

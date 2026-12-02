@@ -28,6 +28,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * El controlador que lo implemente hereda rutas y documentación, y si se desvía del
  * contrato no compila. Quien quiera llamar al servicio desde Java puede depender de
  * este proyecto y usar los mismos tipos.
+ *
+ * Todas las operaciones declaran {@code throws Exception}: lo que hay detrás (ficheros,
+ * una base de datos, otro servicio) puede fallar, y el controlador no tiene que tratar
+ * cada fallo en cada método. Los traduce a respuestas HTTP un único sitio aparte.
  */
 @OpenAPIDefinition(info = @Info(
         title = "API de diccionarios",
@@ -36,6 +40,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
         // Sin esto, la documentación apunta a la máquina concreta que la generó
         servers = @Server(url = "/", description = "El mismo servidor que publica esta documentación"))
 @Tag(name = "Diccionarios", description = "Qué diccionarios hay y qué palabras contienen.")
+// Puesta aquí vale para todas las operaciones: cualquiera puede fallar por dentro
+@ApiResponse(responseCode = "500",
+        description = "El servicio no ha podido consultar los diccionarios. No es culpa de quien llama:"
+                + " puede volver a intentarlo más tarde.",
+        content = @Content(schema = @Schema(implementation = ErrorDTO.class),
+                examples = @ExampleObject(name = "Error interno", value = DiccionariosRestApi.EJEMPLO_ERROR_INTERNO)))
 @RequestMapping(path = DiccionariosRestApi.RUTA, produces = MediaType.APPLICATION_JSON_VALUE)
 public interface DiccionariosRestApi {
 
@@ -48,7 +58,7 @@ public interface DiccionariosRestApi {
                     + " Si no hay ninguno devuelve una lista vacía, no un error.")
     @ApiResponse(responseCode = "200", description = "Los diccionarios disponibles.")
     @GetMapping
-    ResponseEntity<List<DiccionarioDTO>> listarDiccionarios();
+    ResponseEntity<List<DiccionarioDTO>> listarDiccionarios() throws Exception;
 
     @Operation(operationId = "obtenerDiccionario",
             summary = "Consulta si hay diccionario de un idioma",
@@ -60,7 +70,7 @@ public interface DiccionariosRestApi {
     @GetMapping("/{idioma}")
     ResponseEntity<DiccionarioDTO> obtenerDiccionario(
             @Parameter(description = "Código del idioma.", example = "ES")
-            @PathVariable("idioma") String idioma);
+            @PathVariable("idioma") String idioma) throws Exception;
 
     @Operation(operationId = "buscarPalabra",
             summary = "Busca una palabra en el diccionario de un idioma",
@@ -78,12 +88,15 @@ public interface DiccionariosRestApi {
             @Parameter(description = "Código del idioma del diccionario en el que buscar.", example = "ES")
             @PathVariable("idioma") String idioma,
             @Parameter(description = "La palabra que se busca.", example = "melón")
-            @PathVariable("palabra") String palabra);
+            @PathVariable("palabra") String palabra) throws Exception;
 
     String EJEMPLO_IDIOMA_NO_SOPORTADO = """
             {"codigo": "IDIOMA_NO_SOPORTADO", "mensaje": "No hay diccionario del idioma ELF."}""";
 
     String EJEMPLO_PALABRA_NO_ENCONTRADA = """
             {"codigo": "PALABRA_NO_ENCONTRADA", "mensaje": "La palabra archilococo no está en el diccionario de ES."}""";
+
+    String EJEMPLO_ERROR_INTERNO = """
+            {"codigo": "ERROR_INTERNO", "mensaje": "No se han podido consultar los diccionarios. Inténtalo más tarde."}""";
 
 }

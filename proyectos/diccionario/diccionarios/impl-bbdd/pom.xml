@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.curso</groupId>
+        <artifactId>diccionarios</artifactId>
+        <version>1.0.0</version>
+        <!-- El padre está dos niveles arriba: la carpeta intermedia solo agrupa, no tiene pom -->
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>diccionarios-impl-bbdd</artifactId>
+    <version>1.0.0</version>
+    <name>diccionarios-impl-bbdd</name>
+    <description>IMPLEMENTACIÓN del API de diccionarios sobre una base de datos, con JPA</description>
+
+    <dependencies>
+        <!-- El contrato que se implementa -->
+        <dependency>
+            <groupId>com.curso</groupId>
+            <artifactId>diccionarios-api</artifactId>
+            <version>1.1.0</version>
+        </dependency>
+        <!-- JPA (con Hibernate) y Spring Data, que escribe los repositorios. QUÉ base de datos se usa
+             no se decide aquí: lo decide la aplicación, poniendo su driver y su configuración. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <!-- Escribe getters, setters, equals, hashCode y toString de las entidades. Solo hace falta al
+             compilar: lo que genera queda dentro de las clases y no se necesita después. -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Pruebas: con H2, una base de datos que vive en memoria y no hay que instalar -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Las pruebas de contrato del API, para ejecutarlas contra esta implementación -->
+        <dependency>
+            <groupId>com.curso</groupId>
+            <artifactId>diccionarios-api</artifactId>
+            <version>1.1.0</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Desde Java 23 el compilador ya no ejecuta los procesadores de anotaciones que encuentre
+                 en el classpath: hay que decirle cuáles. Lombok es uno. Su versión la pone el BOM. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <!-- Mide qué parte del código ejecutan las pruebas y hace fallar la construcción
+                 si baja del 90 %, tanto en instrucciones como en ramas. Va en la fase "test"
+                 para que un simple "mvn package" ya lo exija. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.14</version>
+                <executions>
+                    <execution>
+                        <id>preparar-agente</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>informe-de-cobertura</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>exigir-cobertura</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>INSTRUCTION</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

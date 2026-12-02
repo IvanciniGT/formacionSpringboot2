@@ -18,8 +18,12 @@ import java.util.stream.Stream;
  * Es estricto: aplica todas las reglas del README y rechaza el fichero entero a la
  * primera que no se cumpla. Un diccionario cargado a medias sería peor que ninguno,
  * porque contestaría «esa palabra no existe» de palabras que sí están en el fichero.
+ *
+ * Es público desde la 1.2.0 para que quien necesite el contenido entero de un fichero
+ * (el programa que lo vuelca a una base de datos, por ejemplo) lo lea con las mismas
+ * reglas que este módulo, en vez de escribir su propio lector.
  */
-final class LectorDeFicherosDeDiccionario {
+public final class LectorDeFicherosDeDiccionario {
 
     private static final char SEPARADOR_DE_PALABRA = '=';
     private static final String SEPARADOR_DE_SIGNIFICADOS = "|";
@@ -29,7 +33,12 @@ final class LectorDeFicherosDeDiccionario {
     private LectorDeFicherosDeDiccionario() {
     }
 
-    static Map<String, List<String>> leer(FicheroDeDiccionario fichero) {
+    /**
+     * Las palabras del fichero, en su orden, con sus significados en su orden.
+     *
+     * @throws FicheroDeDiccionarioIncorrectoException si el fichero no se puede leer o no cumple el formato
+     */
+    public static Map<String, List<String>> leer(FicheroDeDiccionario fichero) {
         String idioma = fichero.getIdioma();
         Map<String, List<String>> palabras = new LinkedHashMap<>();
         int numeroDeLinea = 0;

@@ -148,7 +148,7 @@ class ContratoRestPublicadoTest {
 
         // Then
         String respuestas = RUTA_DE_PALABRA + ".responses";
-        documentacion.andExpect(jsonPath(respuestas + ".length()").value(2))
+        documentacion.andExpect(jsonPath(respuestas + ".length()").value(3))
                 .andExpect(jsonPath(respuestas + "['200'].content['application/json'].schema['$ref']")
                         .value("#/components/schemas/Palabra"))
                 .andExpect(jsonPath(respuestas + "['404'].content['application/json'].schema['$ref']")
@@ -170,7 +170,7 @@ class ContratoRestPublicadoTest {
         ResultActions documentacion = cuandoPidoLaDocumentacion();
 
         // Then
-        documentacion.andExpect(jsonPath(RUTA_DE_LISTADO + ".responses.length()").value(1))
+        documentacion.andExpect(jsonPath(RUTA_DE_LISTADO + ".responses.length()").value(2))
                 .andExpect(jsonPath(RUTA_DE_LISTADO + ".responses['200'].content['application/json'].schema.type").value("array"))
                 .andExpect(jsonPath(RUTA_DE_LISTADO + ".responses['200'].content['application/json'].schema.items['$ref']")
                         .value("#/components/schemas/Diccionario"))
@@ -178,6 +178,22 @@ class ContratoRestPublicadoTest {
                         .value("#/components/schemas/Diccionario"))
                 .andExpect(jsonPath(RUTA_DE_DICCIONARIO + ".responses['404'].content['application/json'].schema['$ref']")
                         .value("#/components/schemas/Error"));
+    }
+
+    @Test
+    @DisplayName("Dado el contrato, cuando pido la documentación, entonces las tres operaciones avisan de que pueden fallar con un 500 que devuelve un Error")
+    void todasLasOperacionesDocumentanElErrorInterno() throws Exception {
+        // Given: las anotaciones del contrato
+
+        // When
+        ResultActions documentacion = cuandoPidoLaDocumentacion();
+
+        // Then
+        for (String operacion : new String[] { RUTA_DE_LISTADO, RUTA_DE_DICCIONARIO, RUTA_DE_PALABRA }) {
+            String error = operacion + ".responses['500'].content['application/json']";
+            documentacion.andExpect(jsonPath(error + ".schema['$ref']").value("#/components/schemas/Error"))
+                    .andExpect(jsonPath(error + ".examples['Error interno'].value.codigo").value("ERROR_INTERNO"));
+        }
     }
 
     @Test
@@ -196,7 +212,8 @@ class ContratoRestPublicadoTest {
                 .andExpect(jsonPath(datos + ".Palabra.properties.palabra.example").value("melón"))
                 .andExpect(jsonPath(datos + ".Diccionario.required", containsInAnyOrder("idioma")))
                 .andExpect(jsonPath(datos + ".Error.required", containsInAnyOrder("codigo", "mensaje")))
-                .andExpect(jsonPath(datos + "..enum[*]", containsInAnyOrder("IDIOMA_NO_SOPORTADO", "PALABRA_NO_ENCONTRADA")));
+                .andExpect(jsonPath(datos + "..enum[*]",
+                        containsInAnyOrder("IDIOMA_NO_SOPORTADO", "PALABRA_NO_ENCONTRADA", "ERROR_INTERNO")));
     }
 
 }

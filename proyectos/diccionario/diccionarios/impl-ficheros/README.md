@@ -50,6 +50,13 @@ Reglas:
 - Los ficheros se leen todos al arrancar. Si alguno no cumple el formato, la
   aplicación no arranca y el error dice el idioma y la línea.
 
+## Leer un fichero entero
+
+Además de implementar el API, este módulo ofrece su lector
+(`LectorDeFicherosDeDiccionario.leer`, desde la 1.2.0), que devuelve todas las palabras
+de un fichero con sus significados. Lo usa el programa que vuelca los diccionarios a una
+base de datos: así lee los ficheros con las mismas reglas, sin un segundo lector.
+
 ## Formato de los ficheros de diccionario
 
 Un diccionario es un fichero de texto plano (`.txt`), codificado en **UTF-8** y sin

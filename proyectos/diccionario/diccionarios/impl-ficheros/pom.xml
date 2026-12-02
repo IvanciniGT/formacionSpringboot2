@@ -13,7 +13,7 @@
     </parent>
 
     <artifactId>diccionarios-impl-ficheros</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <name>diccionarios-impl-ficheros</name>
     <description>IMPLEMENTACIÓN del contrato de diccionarios sobre ficheros de texto</description>
 

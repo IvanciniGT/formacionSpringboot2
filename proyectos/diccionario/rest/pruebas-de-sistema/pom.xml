@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.curso</groupId>
+        <artifactId>diccionarios</artifactId>
+        <version>1.0.0</version>
+        <!-- El padre está dos niveles arriba: la carpeta intermedia solo agrupa, no tiene pom -->
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>diccionarios-rest-pruebas-de-sistema</artifactId>
+    <version>1.0.0</version>
+    <name>diccionarios-rest-pruebas-de-sistema</name>
+    <description>PRUEBAS DE SISTEMA del servicio REST de diccionarios: los escenarios en Gherkin y sus pasos,
+        para ejecutarlos contra cualquier servidor que lo implemente</description>
+
+    <!-- Aquí las pruebas son el producto: van en src/main y se publican en el jar normal. Cada servidor
+         lo declara con scope test, y entonces todo lo de abajo le llega también solo para sus pruebas.
+         (Un jar de pruebas, en cambio, no arrastra sus dependencias: habría que repetirlas todas.) -->
+    <dependencies>
+        <dependency>
+            <groupId>com.curso</groupId>
+            <artifactId>diccionarios-api</artifactId>
+            <version>1.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-java</artifactId>
+        </dependency>
+        <!-- El cliente HTTP de pruebas de Spring Boot, que ya apunta al puerto del servidor arrancado -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-test</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.jayway.jsonpath</groupId>
+            <artifactId>json-path</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

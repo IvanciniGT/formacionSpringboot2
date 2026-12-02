@@ -1,0 +1,44 @@
+@let r = resultado();
+@switch (r.tipo) {
+  @case ('significados') {
+    <section class="resultado encontrada">
+      <p>
+        La palabra <strong>«{{ r.palabra }}»</strong> existe en el diccionario de
+        {{ nombreDe(r.idioma) }}.
+      </p>
+      <p>{{ r.significados.length === 1 ? 'Su significado es:' : 'Sus significados son:' }}</p>
+      <ol>
+        @for (significado of r.significados; track $index) {
+          <li>{{ significado }}</li>
+        }
+      </ol>
+    </section>
+  }
+  @case ('palabraNoEncontrada') {
+    <section class="resultado no-encontrada">
+      <p>
+        La palabra <strong>«{{ r.palabra }}»</strong> no existe en el diccionario de
+        {{ nombreDe(r.idioma) }}.
+      </p>
+      <p>Revisa que esté bien escrita, con sus acentos.</p>
+    </section>
+  }
+  @case ('idiomaNoSoportado') {
+    <section class="resultado problema" role="alert">
+      <p>No tenemos diccionario de {{ nombreDe(r.idioma) }}.</p>
+    </section>
+  }
+  @case ('usoIncorrecto') {
+    <section class="resultado problema" role="alert">
+      <p>Para buscar hay que dar una palabra y un código de idioma.</p>
+      <p>Por ejemplo: <a href="?idioma=ES&amp;palabra=mel%C3%B3n">melón en ES</a>.</p>
+    </section>
+  }
+  @case ('errorInesperado') {
+    <section class="resultado problema" role="alert">
+      <p>Algo ha fallado y no es culpa tuya: {{ r.mensaje }}.</p>
+      <p>Vuelve a intentarlo y, si se repite, contacta con soporte.</p>
+      <button type="button" (click)="reintentar.emit()">Reintentar</button>
+    </section>
+  }
+}

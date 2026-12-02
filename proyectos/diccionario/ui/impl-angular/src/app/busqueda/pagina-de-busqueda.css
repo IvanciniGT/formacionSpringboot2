@@ -1,0 +1,35 @@
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+h1 {
+  margin-bottom: 0.25rem;
+}
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1 1 12rem;
+}
+label {
+  font-weight: 600;
+}
+.aviso {
+  margin: 0.5rem 0;
+  color: var(--color-suave);
+}
+.error {
+  color: var(--color-error);
+}
+.nota {
+  font-size: 0.9rem;
+  color: var(--color-suave);
+}

@@ -8,6 +8,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Lleva un código además del mensaje porque un 404 puede significar dos cosas distintas
  * (no hay diccionario de ese idioma, o lo hay pero la palabra no está) y quien llama
  * necesita distinguirlas sin ponerse a leer un texto pensado para personas.
+ *
+ * En un error interno el mensaje no cuenta qué ha fallado por dentro: eso se queda en
+ * el registro del servidor. Contarlo daría pistas a quien quiera atacarlo.
  */
 @Schema(name = "Error", description = "El motivo por el que el servicio no ha podido entregar lo pedido.")
 public record ErrorDTO(
@@ -23,7 +26,8 @@ public record ErrorDTO(
     @Schema(name = "CodigoDeError")
     public enum Codigo {
         IDIOMA_NO_SOPORTADO,
-        PALABRA_NO_ENCONTRADA
+        PALABRA_NO_ENCONTRADA,
+        ERROR_INTERNO
     }
 
 }

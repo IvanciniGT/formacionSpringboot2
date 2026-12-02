@@ -1,0 +1,59 @@
+<main>
+  <header>
+    <h1>Diccionarios</h1>
+    <p>Escribe una palabra, elige el diccionario y te decimos qué significa.</p>
+  </header>
+
+  <form [formGroup]="formulario" (ngSubmit)="buscar()" novalidate>
+    <div class="campo">
+      <label for="palabra">Palabra</label>
+      <input id="palabra" formControlName="palabra" autocomplete="off" placeholder="melón" />
+    </div>
+
+    <div class="campo">
+      <label for="idioma">Diccionario</label>
+      @let estadoDeLosIdiomas = idiomas();
+      @switch (estadoDeLosIdiomas.estado) {
+        @case ('cargando') {
+          <p class="aviso">Cargando los diccionarios…</p>
+        }
+        @case ('fallo') {
+          <p class="aviso error" role="alert">
+            No se han podido cargar los diccionarios.
+            <button type="button" (click)="recargarIdiomas()">Reintentar</button>
+          </p>
+        }
+        @case ('cargados') {
+          <select id="idioma" formControlName="idioma">
+            @for (idioma of estadoDeLosIdiomas.idiomas; track idioma) {
+              <option [value]="idioma">{{ nombreDe(idioma) }}</option>
+            } @empty {
+              <option value="" disabled>El servicio no tiene ningún diccionario</option>
+            }
+          </select>
+        }
+      }
+    </div>
+
+    <button type="submit" [disabled]="busqueda().tipo === 'buscando'">Buscar</button>
+  </form>
+
+  @if (intentoDeEnvio() && formulario.controls.palabra.invalid) {
+    <p class="aviso error" role="alert">Escribe la palabra que quieres buscar.</p>
+  } @else if (intentoDeEnvio() && formulario.controls.idioma.invalid) {
+    <p class="aviso error" role="alert">Elige en qué diccionario buscarla.</p>
+  }
+
+  <p class="nota">
+    La búsqueda es exacta: «melón», «Melón» y «melon» son tres palabras distintas.
+  </p>
+
+  <div aria-live="polite">
+    @let b = busqueda();
+    @if (b.tipo === 'buscando') {
+      <p class="aviso">Buscando…</p>
+    } @else if (b.tipo !== 'sinBusqueda') {
+      <dic-resultado-de-busqueda [resultado]="b" (reintentar)="reintentar()" />
+    }
+  </div>
+</main>

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Arranca el servidor ya empaquetado (mvnw package). Lo que se le pase va a Spring: arrancarServidor --server.port=9090
+exec java -jar "$(dirname "$0")/target/diccionarios-app-servidor-rest-bbdd-1.0.0.jar" "$@"

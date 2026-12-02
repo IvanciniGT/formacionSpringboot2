@@ -347,7 +347,7 @@ Esta app tiene problemas graves en su operación/mantenibilidad:
         app.jar -> logica-api.jar -> logica-impl.jar > api.jar -> impl-rest -> http ->  controlador-rest -> api.jar ->    impl-bbdd.jar  (JPA) -> BBDD
                                             v                                           -> Programa de carga inicial de la BBDD             -> BBDD
                                         ui-api.jar -> ui-consola.jar                   app2                                                 -> diccionario-español.jar
-                                                                                                                                            -> diccionario-ingles.jar
+                                                                                                                          impl-ficheros.jar -> diccionario-ingles.jar
 
     Tiramos a la basura impl-ficheros.
     Nueva:
@@ -454,3 +454,5 @@ Además queremos usar un BOM!
 Un BOM (Bill of Materials) nos permite gestionar las versiones de todas las dependencias de Spring de manera centralizada, evitando conflictos y asegurando compatibilidad entre librerías.
 
 Cuando cambia la version de una de las librerías de Spring, el BOM se encarga de actualizar las demás dependencias relacionadas para mantener la compatibilidad y evitar conflictos de versiones.
+
+
